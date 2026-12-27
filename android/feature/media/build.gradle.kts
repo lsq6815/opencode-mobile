@@ -21,4 +21,6 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     // Real Bitmaps, `Patterns`, `LruCache` and the main Looper in the framework-bound JVM tests.
     testImplementation(libs.robolectric)
+    testImplementation(libs.compose.ui.test.junit4)
+    debugImplementation(libs.compose.ui.test.manifest)
 }

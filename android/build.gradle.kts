@@ -4,7 +4,7 @@
 val robolectricSdkDir = layout.buildDirectory.dir("robolectric-sdks")
 val prepareRobolectricSdks = tasks.register<Sync>("prepareRobolectricSdks") {
     // Resolve each SDK separately: Gradle would select just one version in a shared configuration.
-    for (sdk in listOf(libs.android.all.api34, libs.android.all.api35)) {
+    for (sdk in listOf(libs.android.all.api31, libs.android.all.api34, libs.android.all.api35)) {
         from(configurations.detachedConfiguration(sdk.get()).apply { isTransitive = false })
     }
     into(robolectricSdkDir)

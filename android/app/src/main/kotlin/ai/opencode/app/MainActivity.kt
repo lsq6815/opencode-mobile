@@ -23,6 +23,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.activity.result.contract.ActivityResultContracts
 import kotlinx.coroutines.CompletableDeferred
+import android.os.Build
 import android.os.Bundle
 import android.os.Process
 import android.os.SystemClock
@@ -31,7 +32,8 @@ import android.view.KeyboardShortcutGroup
 import android.view.Menu
 import android.view.ViewGroup
 import android.view.Window
-import androidx.activity.ComponentActivity
+import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.activity.OnBackPressedCallback
 import ai.opencode.devtools.DevTools
 import ai.opencode.devtools.DevToolsOverlay
@@ -54,7 +56,7 @@ import kotlinx.coroutines.launch
  * The app's window. Its [Store] lives in a retained [RootStore] so configuration changes keep state
  * and in-flight effects. [route] turns intents into [AppFeature.Action]s.
  */
-class MainActivity : ComponentActivity(), SessionKeyboardShortcutHost {
+class MainActivity : AppCompatActivity(), SessionKeyboardShortcutHost {
     private val root: RootStore by viewModels()
     private val store get() = root.store
 
@@ -222,7 +224,18 @@ class MainActivity : ComponentActivity(), SessionKeyboardShortcutHost {
                     false -> UiModeManager.MODE_NIGHT_NO
                     null -> UiModeManager.MODE_NIGHT_AUTO
                 }
-                uiModeManager.setApplicationNightMode(mode)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    uiModeManager.setApplicationNightMode(mode)
+                } else {
+                    // AppCompat carries the per-app night mode below Android 12.
+                    AppCompatDelegate.setDefaultNightMode(
+                        when (scheme.isDark) {
+                            true -> AppCompatDelegate.MODE_NIGHT_YES
+                            false -> AppCompatDelegate.MODE_NIGHT_NO
+                            null -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+                        },
+                    )
+                }
             }
         }
     }
